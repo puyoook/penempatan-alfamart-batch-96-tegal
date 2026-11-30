@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#e11d48">
+<title>Penempatan Alfamart — Batch 96 Tegal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+        },
+        colors: {
+          alfaRed: '#e11d48',
+          alfaDark: '#9f1239',
+          alfaBlue: '#1d4ed8',
+          alfaYellow: '#facc15',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  /* Custom subtle scrollbar & animations */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+  @keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.96) translateY(6px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .animate-card {
+    animation: fadeInScale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-rose-100 selection:text-rose-900">
+
+<!-- Toast Notification Container -->
+<div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- Header Section -->
+<header class="relative overflow-hidden bg-gradient-to-br from-rose-900 via-rose-600 to-rose-500 text-white pt-8 pb-20 shadow-lg">
+  <!-- Decorative Background Pattern -->
+  <div class="absolute inset-0 opacity-10 pointer-events-none">
+    <svg class="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid-pattern" width="32" height="32" patternUnits="userSpaceOnUse">
+          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="white" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+    </svg>
+  </div>
+  <!-- Accent Stripe -->
+  <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-blue-600"></div>
+
+  <div class="relative max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 text-xs font-bold tracking-wider uppercase">
+        <span class="flex h-5 w-5 items-center justify-center rounded-md bg-white text-rose-700 font-black text-xs shadow-sm">A</span>
+        Pusat Informasi Penempatan
+      </div>
+      <div class="text-xs font-medium bg-rose-950/40 px-3 py-1.5 rounded-full border border-white/10 text-rose-100">
+        Branch Tegal · OJT / TAS Crew
+      </div>
+    </div>
+
+    <div class="mt-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+          Alfamart · TAS Crew <span class="text-amber-300">Batch 96</span>
+        </h1>
+        <p class="mt-2 text-rose-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+          Eksplorasi kode toko, cek rekan satu penempatan, filter berdasarkan kabupaten/kota, dan tinjau lokasi langsung di peta interaktif.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openChecklistModal()" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer shadow-sm" title="Checklist Persiapan OJT">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Checklist OJT</span>
+          <span id="headerChecklistBadge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-900 text-white">0/6</span>
+        </button>
+        <button onclick="openRandomStore()" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/25 backdrop-blur-sm px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm" title="Pilih acak kode toko">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Acak Toko
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="max-w-6xl mx-auto px-4 sm:px-6 -mt-12 pb-16 relative z-10">
+
+  <!-- Interactive Stats Cards -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Statistik Penempatan">
+    <button onclick="quickStatFilter('all')" class="text-left group bg-white hover:bg-rose-50/40 border border-slate-200/80 hover:border-rose-300 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500 group-hover:text-rose-700 transition">Total Kode Toko</span>
+        <span class="p-2 rounded-xl bg-rose-50 text-rose-600 group-hover:scale-110 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <strong id="totalCodes" class="text-2xl sm:text-3xl font-black text-slate-900">—</strong>
+        <span class="text-xs text-slate-400">titik</span>
+      </div>
+    </button>
+
+    <button onclick="quickStatFilter('people')" class="text-left group bg-white hover:bg-blue-50/40 border border-slate-200/80 hover:border-blue-300 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500 group-hover:text-blue-700 transition">Total Peserta</span>
+        <span class="p-2 rounded-xl bg-blue-50 text-blue-600 group-hover:scale-110 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <strong id="totalPeople" class="text-2xl sm:text-3xl font-black text-slate-900">—</strong>
+        <span class="text-xs text-slate-400">crew</span>
+      </div>
+    </button>
+
+    <button onclick="quickStatFilter('found')" class="text-left group bg-white hover:bg-emerald-50/40 border border-slate-200/80 hover:border-emerald-300 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500 group-hover:text-emerald-700 transition">Toko Teridentifikasi</span>
+        <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600 group-hover:scale-110 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <strong id="identified" class="text-2xl sm:text-3xl font-black text-emerald-700">—</strong>
+        <span id="identifiedPct" class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">0%</span>
+      </div>
+    </button>
+
+    <button onclick="quickStatFilter('unknown')" class="text-left group bg-white hover:bg-amber-50/40 border border-slate-200/80 hover:border-amber-300 rounded-2xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-all cursor-pointer">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500 group-hover:text-amber-700 transition">Belum Teridentifikasi</span>
+        <span class="p-2 rounded-xl bg-amber-50 text-amber-600 group-hover:scale-110 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <strong id="unknown" class="text-2xl sm:text-3xl font-black text-amber-600">—</strong>
+        <span class="text-xs text-slate-400">kode</span>
+      </div>
+    </button>
+  </section>
+
+  <!-- Pinned Personal Placement Banner (Dynamic via localStorage) -->
+  <section id="pinnedBanner" class="hidden mt-6 bg-gradient-to-r from-rose-50 via-white to-amber-50/60 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 shadow-sm animate-card" aria-label="Penempatan Saya">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/></svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-600 text-white">Penempatan Saya</span>
+            <span id="pinnedCodeBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-slate-900 text-white">CODE</span>
+            <span id="pinnedPersonName" class="hidden text-xs font-bold text-rose-700 bg-rose-100 px-2.5 py-0.5 rounded-full"></span>
+            <span id="pinnedDistanceBadge" class="hidden text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="pinnedStoreTitle" class="text-base sm:text-lg font-black text-slate-900 mt-1">Nama Toko</h3>
+          <p id="pinnedStoreArea" class="text-xs sm:text-sm text-slate-600">Wilayah</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a id="pinnedRouteLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold transition shadow-2xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+          Cek Rute
+        </a>
+        <button id="pinnedWaBtn" onclick="sharePinnedToWA()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold transition cursor-pointer shadow-2xs">
+          <span>Share WA</span>
+        </button>
+        <button id="pinnedDetailBtn" onclick="openPinnedDetail()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer">
+          Detail & Tim
+        </button>
+        <button onclick="unpinPlacement()" title="Hapus tanda penempatan" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Search & Explorer Panel -->
+  <section class="mt-6 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-sm">
+    
+    <!-- Panel Top Header & Mode Switcher -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+      <div>
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Temukan Lokasi Penempatan</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ketik nama Anda, kode toko (misal: V318), atau pilih area wilayah.</p>
+      </div>
+
+      <!-- Segmented Control Tabs -->
+      <div class="inline-flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto" role="tablist">
+        <button id="tabStores" onclick="setTab('stores')" role="tab" aria-selected="true" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-white text-rose-600 shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+          Kode Toko
+        </button>
+        <button id="tabPeople" onclick="setTab('people')" role="tab" aria-selected="false" class="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          Daftar Peserta
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-3">
+      <!-- Search Box -->
+      <div class="md:col-span-5 relative">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <input id="search" type="search" placeholder="Cari nama peserta, kode, atau toko..." oninput="render()" aria-label="Cari data" class="w-full pl-10 pr-9 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 rounded-xl text-sm outline-none transition">
+        <button id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer" title="Hapus pencarian">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Region Dropdown -->
+      <div class="md:col-span-3">
+        <select id="region" onchange="syncChipsWithSelect(); render()" aria-label="Filter wilayah" class="w-full px-3.5 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 rounded-xl text-sm outline-none transition cursor-pointer">
+          <option value="">Semua Wilayah</option>
+        </select>
+      </div>
+
+      <!-- Status Dropdown -->
+      <div class="md:col-span-2">
+        <select id="status" onchange="render()" aria-label="Filter status" class="w-full px-3.5 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 rounded-xl text-sm outline-none transition cursor-pointer">
+          <option value="">Semua Status</option>
+          <option value="found">Toko Ditemukan</option>
+          <option value="unknown">Belum Teridentifikasi</option>
+        </select>
+      </div>
+
+      <!-- Sort & Reset -->
+      <div class="md:col-span-2 flex gap-2">
+        <select id="sortBy" onchange="render()" aria-label="Urutkan" class="w-full px-3 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 focus:border-rose-500 rounded-xl text-sm outline-none transition cursor-pointer">
+          <option value="code">Urut: Kode</option>
+          <option value="distance" id="sortDistanceOpt" disabled>Terdekat (Aktifkan Lokasi)</option>
+          <option value="countDesc">Peserta Terbanyak</option>
+          <option value="store">Nama Toko</option>
+        </select>
+        <button onclick="resetFilters()" title="Reset semua filter" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-sm font-semibold transition cursor-pointer shrink-0">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Distance Radar / Location Bar -->
+    <div class="mt-3.5 p-3 rounded-xl bg-blue-50/70 border border-blue-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-slate-800">Hitung Estimasi Jarak ke Toko</p>
+          <p id="locationStatusText" class="text-[11px] text-slate-600">Gunakan GPS atau pilih kota asal Anda untuk mengurutkan toko terdekat.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="detectUserGPS()" id="gpsBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold transition cursor-pointer shadow-2xs">
+          <span>📍 GPS Saya</span>
+        </button>
+        <select id="originHubSelect" onchange="setOriginHub(this.value)" aria-label="Pilih titik asal kota" class="px-2.5 py-1.5 rounded-lg bg-white border border-blue-200 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500 cursor-pointer">
+          <option value="">Atau Pilih Kota Asal...</option>
+          <option value="-6.8797,109.1256|Kota Tegal">Dari Kota Tegal</option>
+          <option value="-6.9900,109.1380|Slawi (Kab. Tegal)">Dari Slawi</option>
+          <option value="-6.8711,109.0378|Brebes Kota">Dari Brebes Kota</option>
+          <option value="-7.2581,109.0067|Bumiayu">Dari Bumiayu</option>
+          <option value="-6.8906,109.3808|Pemalang">Dari Pemalang</option>
+          <option value="-6.8898,109.6746|Pekalongan">Dari Pekalongan</option>
+          <option value="-7.4245,109.2302|Purwokerto">Dari Purwokerto</option>
+          <option value="-7.3908,109.3636|Purbalingga">Dari Purbalingga</option>
+          <option value="-6.3265,108.3200|Indramayu">Dari Indramayu</option>
+        </select>
+        <button id="clearLocationBtn" onclick="clearUserLocation()" class="hidden px-2 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-bold transition cursor-pointer" title="Hapus titik lokasi">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Area Filter Pills -->
+    <div class="mt-3.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="quickChips">
+      <span class="text-xs font-semibold text-slate-400 shrink-0 mr-1">Area Cepat:</span>
+      <button onclick="setQuickArea('')" data-area="" class="area-chip active px-3 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white transition cursor-pointer shrink-0">Semua</button>
+      <button onclick="setQuickArea('Tegal')" data-area="Tegal" class="area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">Tegal</button>
+      <button onclick="setQuickArea('Brebes')" data-area="Brebes" class="area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">Brebes</button>
+      <button onclick="setQuickArea('Pemalang')" data-area="Pemalang" class="area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">Pemalang</button>
+      <button onclick="setQuickArea('Pekalongan')" data-area="Pekalongan" class="area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">Pekalongan</button>
+      <button onclick="setQuickArea('Banyumas')" data-area="Banyumas" class="area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">Banyumas</button>
+      <button onclick="setQuickArea('Purbalingga')" data-area="Purbalingga" class="area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">Purbalingga</button>
+      <button onclick="setQuickArea('Indramayu')" data-area="Indramayu" class="area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">Indramayu / Cirebon</button>
+    </div>
+
+    <!-- Results Header Bar -->
+    <div class="mt-6 mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <h3 id="resultTitle" class="text-base font-extrabold text-slate-800">Daftar Kode Toko</h3>
+        <span id="activeFilterBadge" class="hidden text-xs font-semibold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">Filter Aktif</span>
+      </div>
+      <span id="resultCount" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full"></span>
+    </div>
+
+    <!-- Cards View (Stores) -->
+    <div id="stores" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+    <!-- Table View (People) -->
+    <div id="people" class="hidden overflow-x-auto rounded-xl border border-slate-200"></div>
+
+    <!-- Interactive Live Map Preview Panel -->
+    <section id="mapSection" class="mt-8 border border-slate-200 rounded-2xl overflow-hidden bg-slate-50 shadow-inner" aria-label="Preview peta lokasi">
+      <div class="bg-white px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Preview Lokasi di Peta</h3>
+            <p id="mapTitle" class="text-xs text-slate-500">Pilih tombol <b>Preview Peta</b> pada kartu toko untuk menampilkan titik lokasi.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="externalMapLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1.5 text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl transition shadow-sm">
+            <span>Buka Maps</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+          <a id="externalRouteLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden items-center gap-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl transition shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            <span>Cek Rute</span>
+          </a>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Peta Langsung
+          </span>
+        </div>
+      </div>
+
+      <div id="mapFrame" class="min-h-[240px] flex flex-col items-center justify-center text-center p-6 text-slate-500 bg-slate-50/80">
+        <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-400 mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-700">Belum ada toko yang dipilih</p>
+        <p class="text-xs text-slate-500 max-w-md mt-1">Klik tombol <b>Preview Peta</b> atau <b>Detail</b> pada salah satu kode toko di atas untuk memuat tampilan peta secara langsung.</p>
+      </div>
+
+      <div class="px-4 py-2.5 bg-white border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between flex-wrap gap-2">
+        <span>Peta menampilkan hasil pencarian Google Maps berdasarkan nama toko & wilayah. Titik koordinat tetap perlu diverifikasi.</span>
+      </div>
+    </section>
+
+    <!-- Disclaimer Box -->
+    <div class="mt-5 flex items-start gap-3 bg-amber-50/90 border border-amber-200/90 text-amber-900 rounded-xl p-3.5 text-xs sm:text-sm">
+      <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <div>
+        <strong class="font-bold">Catatan Penting:</strong> Nama toko, estimasi jarak udara, dan wilayah merupakan hasil pencocokan dengan dokumen publik/historis. Data ini bukan konfirmasi resmi penempatan OJT Batch 96, dan tautan peta mengarah ke pencarian lokasi terdekat.
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Regional Distribution Chart -->
+  <section class="mt-6 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-sm" aria-label="Statistik Sebaran Wilayah">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Sebaran Peserta per Wilayah</h2>
+        <p class="text-xs sm:text-sm text-slate-500">Klik salah satu batang wilayah di bawah untuk langsung memfilter daftar kode toko.</p>
+      </div>
+      <span class="text-xs font-semibold text-slate-400">Interaktif · Klik untuk filter</span>
+    </div>
+    <div id="regionChart" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+  </section>
+
+  <!-- Summary Table Panel -->
+  <section class="mt-6 bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-6 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Ringkasan Kuota per Kode Toko</h2>
+        <p class="text-xs sm:text-sm text-slate-500">Diurutkan berdasarkan jumlah peserta terbanyak di setiap toko.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="copySummaryText()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+          Salin Ringkasan
+        </button>
+        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Unduh CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-slate-200">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <th class="py-3 px-4">Kode</th>
+            <th class="py-3 px-4">Nama Toko</th>
+            <th class="py-3 px-4">Wilayah</th>
+            <th class="py-3 px-4">Kuota Peserta</th>
+            <th class="py-3 px-4">Status</th>
+            <th class="py-3 px-4 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="summaryRows" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="mt-8 text-center text-xs text-slate-400 space-y-1">
+    <p>Data bersumber dari daftar peserta Batch 96 Tegal dan hasil penelusuran kode toko historis.</p>
+    <p>Situs ini merupakan alat bantu informasi independen, bukan kanal resmi PT Sumber Alfaria Trijaya Tbk.</p>
+  </footer>
+</main>
+
+<!-- Interactive Store Detail Modal -->
+<div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-card max-h-[90vh] flex flex-col">
+    <!-- Modal Header -->
+    <div class="px-5 py-4 bg-gradient-to-r from-rose-700 to-rose-600 text-white flex items-start justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="modalCodeBadge" class="px-2.5 py-0.5 bg-white text-rose-700 font-black text-sm rounded-lg shadow-xs">CODE</span>
+          <span id="modalStatusPill" class="px-2.5 py-0.5 bg-white/20 text-white text-xs font-semibold rounded-full">Status</span>
+          <button id="modalPinBtn" onclick="togglePinFromModal()" class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-extrabold rounded-full transition cursor-pointer shadow-xs">
+            <span>📌 Tandai Penempatan Saya</span>
+          </button>
+        </div>
+        <h3 id="modalTitle" class="text-xl font-black mt-2 tracking-tight">Nama Toko</h3>
+        <p id="modalArea" class="text-rose-100 text-xs sm:text-sm mt-0.5 flex items-center gap-1">
+          <span>📍 Wilayah</span>
+        </p>
+      </div>
+      <button onclick="closeModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition cursor-pointer" aria-label="Tutup modal">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="p-5 overflow-y-auto space-y-5">
+      <!-- Crowdsourcing / Update Missing Store Info Box -->
+      <div id="modalContributeBox" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h4 class="text-xs sm:text-sm font-extrabold text-amber-900">Bantu Lengkapi Info Kode Toko Ini</h4>
+            <p class="text-xs text-amber-800 mt-0.5">Sudah tahu nama toko & wilayah asli untuk kode ini? Simpan di perangkat Anda atau bagikan ke grup batch.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="contribStoreInput" type="text" placeholder="Nama Toko (cth: SLawi Pos)" class="px-3 py-2 bg-white border border-amber-300 rounded-lg text-xs outline-none focus:border-rose-500">
+          <input id="contribAreaInput" type="text" placeholder="Wilayah (cth: Kabupaten Tegal)" class="px-3 py-2 bg-white border border-amber-300 rounded-lg text-xs outline-none focus:border-rose-500">
+        </div>
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button onclick="shareContributionToWA()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+            Kirim Info ke WA Grup
+          </button>
+          <button onclick="saveLocalContribution()" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+            Simpan Perubahan Lokal
+          </button>
+        </div>
+      </div>
+
+      <!-- Info Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sumber Identifikasi</span>
+          <p id="modalBasis" class="text-xs sm:text-sm font-medium text-slate-700 mt-1">—</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status Verifikasi</span>
+          <p id="modalStatusDetail" class="text-xs sm:text-sm font-medium text-slate-700 mt-1">—</p>
+        </div>
+      </div>
+
+      <!-- Teammates List -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h4 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span>Rekan Satu Penempatan</span>
+            <span id="modalPeopleCount" class="px-2 py-0.5 text-xs font-bold bg-rose-100 text-rose-700 rounded-full">0</span>
+          </h4>
+          <div class="flex items-center gap-3">
+            <button onclick="shareModalToWA()" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 cursor-pointer">
+              <span>Share ke WA</span>
+            </button>
+            <button onclick="copyModalInfo()" class="text-xs font-bold text-rose-600 hover:text-rose-700 flex items-center gap-1 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              Salin Info
+            </button>
+          </div>
+        </div>
+        <div id="modalPeopleList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Mini Embedded Map inside Modal -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h4 class="text-sm font-extrabold text-slate-800">Peta Pencarian Lokasi</h4>
+          <div class="flex items-center gap-3">
+            <a id="modalRouteMap" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-emerald-700 hover:underline flex items-center gap-1">
+              🧭 Cek Rute dari Lokasi Saya
+            </a>
+            <a id="modalExternalMap" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1">
+              Buka Maps ↗
+            </a>
+          </div>
+        </div>
+        <div id="modalMapContainer" class="rounded-xl overflow-hidden border border-slate-200 h-56 bg-slate-100"></div>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+      <button onclick="previewOnMainMapFromModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+        Tampilkan di Peta Utama
+      </button>
+      <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+        Selesai
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- OJT Preparation Checklist Modal -->
+<div id="checklistModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs transition-opacity" role="dialog" aria-modal="true" aria-labelledby="checklistTitle">
+  <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-card flex flex-col max-h-[90vh]">
+    <div class="px-5 py-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400 text-slate-900">Persiapan Batch 96</span>
+        <h3 id="checklistTitle" class="text-lg font-black mt-1">Checklist Keberangkatan OJT</h3>
+      </div>
+      <button onclick="closeChecklistModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition cursor-pointer" aria-label="Tutup checklist">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="p-5 overflow-y-auto space-y-4">
+      <!-- Progress Bar -->
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+          <span class="text-slate-700">Progres Kesiapan Anda</span>
+          <span id="checklistProgressText" class="text-rose-600">0% Selesai</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-rose-600 to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Checklist Items -->
+      <div id="checklistItems" class="space-y-2"></div>
+
+      <!-- Personal Quick Note -->
+      <div class="pt-2 border-t border-slate-100">
+        <label for="personalOjtNote" class="block text-xs font-extrabold text-slate-700 mb-1">Catatan Pribadi (Jadwal Shift / Kontak Kepala Toko / Kos):</label>
+        <textarea id="personalOjtNote" rows="3" oninput="saveOjtNote(this.value)" placeholder="Tulis catatan penting di sini, otomatis tersimpan di HP/browser Anda..." class="w-full p-3 rounded-xl bg-slate-50 focus:bg-white border border-slate-200 focus:border-rose-500 text-xs outline-none transition"></textarea>
+      </div>
+    </div>
+
+    <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+      <button onclick="resetChecklist()" class="text-xs font-bold text-slate-500 hover:text-rose-600 cursor-pointer">Reset Checklist</button>
+      <button onclick="closeChecklistModal()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "codes": [
+    {"code": "2P20", "count": 1, "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "basis": "Belum ditemukan sumber publik yang mengaitkan kode ini dengan nama toko", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P20%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "2P24", "count": 1, "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "basis": "Belum ditemukan sumber publik yang mengaitkan kode ini dengan nama toko", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P24%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "2P33", "count": 4, "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "basis": "Belum ditemukan sumber publik yang mengaitkan kode ini dengan nama toko", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P33%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "2P75", "count": 1, "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "basis": "Belum ditemukan sumber publik yang mengaitkan kode ini dengan nama toko", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P75%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "H653", "count": 4, "store": "SAPPHIRE", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko DC Tegal, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SAPPHIRE%20Pemalang%20%28PML%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "H785", "count": 3, "store": "PELUTAN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar 35 Toko SAPA Tegal; daftar toko DC Tegal 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PELUTAN%20Pemalang%20%28PML%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "H940", "count": 4, "store": "PANINGGARAN", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko DC Tegal, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PANINGGARAN%20Kabupaten%20Pekalongan%20%28PKL%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "HA83", "count": 4, "store": "PACAR", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko DC Tegal, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PACAR%20Kabupaten%20Pekalongan%20%28PKL%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "HB18", "count": 3, "store": "ALUN-ALUN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko DC Tegal, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ALUN-ALUN%20Pemalang%20%28PML%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "HB37", "count": 3, "store": "ULUJAMI", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko DC Tegal, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ULUJAMI%20Pemalang%20%28PML%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "HC80", "count": 3, "store": "BOJONGBATA", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar kode toko Alfamart nasional 2023 (kode HC80)", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BOJONGBATA%20Pemalang%20%28PML%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I151", "count": 1, "store": "BERKOH", "area": "Purwokerto, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Dokumen target modul teknikal Branch Tegal; daftar toko Alfamart", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BERKOH%20Purwokerto%2C%20Banyumas%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I164", "count": 1, "store": "DEPO PELITA", "area": "Wilayah belum dipastikan", "status": "Nama toko ditemukan; wilayah belum dipastikan", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20DEPO%20PELITA%20Wilayah%20belum%20dipastikan", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I198", "count": 1, "store": "PURWAKENCANA", "area": "Wilayah Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PURWAKENCANA%20Wilayah%20Banyumas%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I362", "count": 6, "store": "SPBU KALIMANAH", "area": "Kalimanah, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SPBU%20KALIMANAH%20Kalimanah%2C%20Purbalingga%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I553", "count": 1, "store": "KALIBAKUNG", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart; Drop Off Point Open Nationwide", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KALIBAKUNG%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I555", "count": 1, "store": "SIMPAR", "area": "Wilayah Tegal (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Tegal Store and Crew Directory; daftar toko Alfamart", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SIMPAR%20Wilayah%20Tegal%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I622", "count": 1, "store": "SALEM", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SALEM%20Kabupaten%20Brebes%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I707", "count": 6, "store": "KSO MREBET", "area": "Mrebet, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KSO%20MREBET%20Mrebet%2C%20Purbalingga%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I793", "count": 2, "store": "GOR PURWOKERTO", "area": "Purwokerto, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20GOR%20PURWOKERTO%20Purwokerto%2C%20Banyumas%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I950", "count": 1, "store": "WIRADADI", "area": "Sokaraja, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20WIRADADI%20Sokaraja%2C%20Banyumas%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I970", "count": 1, "store": "PANCURENDANG", "area": "Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PANCURENDANG%20Banyumas%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "I997", "count": 1, "store": "RAYA GERILYA", "area": "Purwokerto, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart, laporan toko sewa 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20RAYA%20GERILYA%20Purwokerto%2C%20Banyumas%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V278", "count": 3, "store": "KUDUKERAS", "area": "Kabupaten Indramayu (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar Toko Alfamart DC Tegal 2024; daftar toko Alfamart", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KUDUKERAS%20Kabupaten%20Indramayu%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V318", "count": 1, "store": "BULAKAMBA BREBES", "area": "Bulakamba, Kabupaten Brebes", "status": "Kecocokan kode dan nama toko kuat; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal; daftar toko DC Tegal; dokumen operasional 2023", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BULAKAMBA%20BREBES%20Bulakamba%2C%20Kabupaten%20Brebes", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V336", "count": 1, "store": "SUKADANA", "area": "Wilayah Cirebon/Indramayu (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart DC Tegal 2024", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SUKADANA%20Wilayah%20Cirebon/Indramayu%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V370", "count": 1, "store": "KEMANTRAN TEGAL", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar 35 Toko SAPA Tegal; daftar toko observasi Branch Tegal", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KEMANTRAN%20TEGAL%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V381", "count": 1, "store": "TIMUR BALOMOA", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20TIMUR%20BALOMOA%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V399", "count": 1, "store": "BUMI AYU", "area": "Bumiayu, Kabupaten Brebes", "status": "Kecocokan kode dan nama toko kuat; alamat jalan belum diverifikasi", "basis": "Daftar toko Alfamart DC Tegal 2024; jadwal Branch Cilacap 2023", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BUMI%20AYU%20Bumiayu%2C%20Kabupaten%20Brebes", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V583", "count": 1, "store": "DUKUH MAJA", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20DUKUH%20MAJA%20Kabupaten%20Brebes%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V585", "count": 1, "store": "KUBANGWUNGU", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal; daftar toko Alfamart", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KUBANGWUNGU%20Kabupaten%20Brebes%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V741", "count": 1, "store": "RS. MITRA SIAGA (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Tegal/Cirebon", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20RS.%20MITRA%20SIAGA%20%28FRC%29%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V968", "count": 1, "store": "KEMUKTEN", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KEMUKTEN%20Kabupaten%20Brebes%20%28indikasi%29", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "V989", "count": 1, "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "basis": "Belum ditemukan sumber publik yang mengaitkan kode ini dengan nama toko", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20V989%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "VA49", "count": 1, "store": "CIAMPEL BREBES (FRC)", "area": "Kabupaten Brebes", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal; daftar toko Alfamart", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20CIAMPEL%20BREBES%20%28FRC%29%20Kabupaten%20Brebes", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "VA51", "count": 1, "store": "KEPUNDUHAN (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KEPUNDUHAN%20%28FRC%29%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "VA67", "count": 1, "store": "RAYA BONGKOK (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20RAYA%20BONGKOK%20%28FRC%29%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "VA94", "count": 1, "store": "KALIJAMBE TEGAL", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal; laporan program marketing 2025", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KALIJAMBE%20TEGAL%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."},
+    {"code": "VA99", "count": 1, "store": "ADIWERNA (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "basis": "Daftar toko observasi Branch Tegal", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ADIWERNA%20%28FRC%29%20Kabupaten%20Tegal", "note": "Nama/wilayah dari dokumen publik historis; bukan konfirmasi penempatan OJT Batch 96."}
+  ],
+  "participants": [
+    {"name": "ABDURRAHMAN", "code": "HA83", "store": "PACAR", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PACAR%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "ADAM ANGGARDA", "code": "V399", "store": "BUMI AYU", "area": "Bumiayu, Kabupaten Brebes", "status": "Kecocokan kode dan nama toko kuat; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BUMI%20AYU%20Bumiayu%2C%20Kabupaten%20Brebes"},
+    {"name": "ADITYA PUTRA FAHROZI", "code": "HA83", "store": "PACAR", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PACAR%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "AHMAD FAIZAL AMIN", "code": "V989", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20V989%20Tegal"},
+    {"name": "AHMAD NAJIYYULLAH", "code": "H785", "store": "PELUTAN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PELUTAN%20Pemalang%20%28PML%29"},
+    {"name": "AKHMAD RIFKI SAIFUL TSANI", "code": "VA49", "store": "CIAMPEL BREBES (FRC)", "area": "Kabupaten Brebes", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20CIAMPEL%20BREBES%20%28FRC%29%20Kabupaten%20Brebes"},
+    {"name": "AKHMAD RISGIANTO", "code": "V968", "store": "KEMUKTEN", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KEMUKTEN%20Kabupaten%20Brebes%20%28indikasi%29"},
+    {"name": "AKHMAD SOFYAN AZIZ", "code": "I555", "store": "SIMPAR", "area": "Wilayah Tegal (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SIMPAR%20Wilayah%20Tegal%20%28indikasi%29"},
+    {"name": "ALBERT NARDIANSAH", "code": "I362", "store": "SPBU KALIMANAH", "area": "Kalimanah, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SPBU%20KALIMANAH%20Kalimanah%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "ALFIN YANUAR FEBRIANTO", "code": "HB37", "store": "ULUJAMI", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ULUJAMI%20Pemalang%20%28PML%29"},
+    {"name": "ALIF PRASETYO", "code": "2P24", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P24%20Tegal"},
+    {"name": "ANDI PRATAMA", "code": "V381", "store": "TIMUR BALOMOA", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20TIMUR%20BALOMOA%20Kabupaten%20Tegal"},
+    {"name": "ARFIYANSYAH", "code": "I362", "store": "SPBU KALIMANAH", "area": "Kalimanah, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SPBU%20KALIMANAH%20Kalimanah%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "ARIANSAH", "code": "H785", "store": "PELUTAN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PELUTAN%20Pemalang%20%28PML%29"},
+    {"name": "ARIFIN", "code": "HA83", "store": "PACAR", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PACAR%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "ARYA SOPIUL PUAD", "code": "2P75", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P75%20Tegal"},
+    {"name": "AVVAN RIFA'I", "code": "I707", "store": "KSO MREBET", "area": "Mrebet, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KSO%20MREBET%20Mrebet%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "AZIS IRAWANTO", "code": "V336", "store": "SUKADANA", "area": "Wilayah Cirebon/Indramayu (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SUKADANA%20Wilayah%20Cirebon/Indramayu%20%28indikasi%29"},
+    {"name": "BANUZA VELIANTRI", "code": "2P33", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P33%20Tegal"},
+    {"name": "BAYU IBRAHIM", "code": "I164", "store": "DEPO PELITA", "area": "Wilayah belum dipastikan", "status": "Nama toko ditemukan; wilayah belum dipastikan", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20DEPO%20PELITA%20Wilayah%20belum%20dipastikan"},
+    {"name": "DAFFA’ AMANULLAH PUTERA LEGANI", "code": "I362", "store": "SPBU KALIMANAH", "area": "Kalimanah, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SPBU%20KALIMANAH%20Kalimanah%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "DEMAS BANU DEWANTORO", "code": "H940", "store": "PANINGGARAN", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PANINGGARAN%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "DHARMA EKA RIO NUGROHO", "code": "VA67", "store": "RAYA BONGKOK (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20RAYA%20BONGKOK%20%28FRC%29%20Kabupaten%20Tegal"},
+    {"name": "DIPA PRATAMA", "code": "HB37", "store": "ULUJAMI", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ULUJAMI%20Pemalang%20%28PML%29"},
+    {"name": "EGI MAULANA", "code": "I793", "store": "GOR PURWOKERTO", "area": "Purwokerto, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20GOR%20PURWOKERTO%20Purwokerto%2C%20Banyumas%20%28indikasi%29"},
+    {"name": "EGI MELANIC DHEA ALDILLA", "code": "HB18", "store": "ALUN-ALUN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ALUN-ALUN%20Pemalang%20%28PML%29"},
+    {"name": "ELANG ZAKIRIN", "code": "2P33", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P33%20Tegal"},
+    {"name": "FADHIL YANUAR", "code": "I707", "store": "KSO MREBET", "area": "Mrebet, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KSO%20MREBET%20Mrebet%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "FATIMAH NANDA NURHANA", "code": "HC80", "store": "BOJONGBATA", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BOJONGBATA%20Pemalang%20%28PML%29"},
+    {"name": "FERI ALVIN PRIYANTO", "code": "I362", "store": "SPBU KALIMANAH", "area": "Kalimanah, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SPBU%20KALIMANAH%20Kalimanah%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "FUAD TRI PRASETIO", "code": "I707", "store": "KSO MREBET", "area": "Mrebet, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KSO%20MREBET%20Mrebet%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "GALIH WAHYU TRIRAHMADI", "code": "HB18", "store": "ALUN-ALUN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ALUN-ALUN%20Pemalang%20%28PML%29"},
+    {"name": "GLEDIS PUSPITASARI", "code": "I151", "store": "BERKOH", "area": "Purwokerto, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BERKOH%20Purwokerto%2C%20Banyumas%20%28indikasi%29"},
+    {"name": "IKLIMA FITRI ANTIKA", "code": "HC80", "store": "BOJONGBATA", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BOJONGBATA%20Pemalang%20%28PML%29"},
+    {"name": "ILHAM SUBEKTI", "code": "V278", "store": "KUDUKERAS", "area": "Kabupaten Indramayu (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KUDUKERAS%20Kabupaten%20Indramayu%20%28indikasi%29"},
+    {"name": "IMAM DWI SATRIO", "code": "H940", "store": "PANINGGARAN", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PANINGGARAN%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "IRFAN DZAKI AFRIYANTO", "code": "I793", "store": "GOR PURWOKERTO", "area": "Purwokerto, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20GOR%20PURWOKERTO%20Purwokerto%2C%20Banyumas%20%28indikasi%29"},
+    {"name": "IRZA OKTA ALDIANO", "code": "VA99", "store": "ADIWERNA (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ADIWERNA%20%28FRC%29%20Kabupaten%20Tegal"},
+    {"name": "KHIDIR IBNU SABIL", "code": "I970", "store": "PANCURENDANG", "area": "Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PANCURENDANG%20Banyumas%20%28indikasi%29"},
+    {"name": "MAULANA FAIZ ARDIANSYAH", "code": "V583", "store": "DUKUH MAJA", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20DUKUH%20MAJA%20Kabupaten%20Brebes%20%28indikasi%29"},
+    {"name": "MOHAMAD ALDI FADILAH", "code": "V585", "store": "KUBANGWUNGU", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KUBANGWUNGU%20Kabupaten%20Brebes%20%28indikasi%29"},
+    {"name": "MUHAMAD ARIF BAGUS PRATAMA", "code": "I950", "store": "WIRADADI", "area": "Sokaraja, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20WIRADADI%20Sokaraja%2C%20Banyumas%20%28indikasi%29"},
+    {"name": "MUHAMAD HAIKAL MUZZAMIL", "code": "2P33", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P33%20Tegal"},
+    {"name": "MUHAMAD RAFA APRIZAL", "code": "I997", "store": "RAYA GERILYA", "area": "Purwokerto, Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20RAYA%20GERILYA%20Purwokerto%2C%20Banyumas%20%28indikasi%29"},
+    {"name": "MUHAMMAD ARYA AGUSTIAN", "code": "H785", "store": "PELUTAN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PELUTAN%20Pemalang%20%28PML%29"},
+    {"name": "MUHAMMAD HIMAM ALY", "code": "HB37", "store": "ULUJAMI", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ULUJAMI%20Pemalang%20%28PML%29"},
+    {"name": "MUKTAFI ALIYUDIN", "code": "I707", "store": "KSO MREBET", "area": "Mrebet, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KSO%20MREBET%20Mrebet%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "NAJIKHUL ULUM", "code": "H653", "store": "SAPPHIRE", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SAPPHIRE%20Pemalang%20%28PML%29"},
+    {"name": "NANI ALQODAR MUKTI", "code": "HC80", "store": "BOJONGBATA", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BOJONGBATA%20Pemalang%20%28PML%29"},
+    {"name": "OFKA RAIH SETIAWAN", "code": "I362", "store": "SPBU KALIMANAH", "area": "Kalimanah, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SPBU%20KALIMANAH%20Kalimanah%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "PANGGIH PANGESTU", "code": "I707", "store": "KSO MREBET", "area": "Mrebet, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KSO%20MREBET%20Mrebet%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "PUJI SUCIYATI", "code": "H653", "store": "SAPPHIRE", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SAPPHIRE%20Pemalang%20%28PML%29"},
+    {"name": "RAHMAN SIDIK MAULANA", "code": "I362", "store": "SPBU KALIMANAH", "area": "Kalimanah, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SPBU%20KALIMANAH%20Kalimanah%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "RAKA PANDU ARJUNA", "code": "H940", "store": "PANINGGARAN", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PANINGGARAN%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "RIZKY WANTORO", "code": "V318", "store": "BULAKAMBA BREBES", "area": "Bulakamba, Kabupaten Brebes", "status": "Kecocokan kode dan nama toko kuat; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20BULAKAMBA%20BREBES%20Bulakamba%2C%20Kabupaten%20Brebes"},
+    {"name": "SABIHUL IHFAI", "code": "I707", "store": "KSO MREBET", "area": "Mrebet, Purbalingga (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KSO%20MREBET%20Mrebet%2C%20Purbalingga%20%28indikasi%29"},
+    {"name": "SALIH AL FAUZAN", "code": "H653", "store": "SAPPHIRE", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SAPPHIRE%20Pemalang%20%28PML%29"},
+    {"name": "SANTI", "code": "I198", "store": "PURWAKENCANA", "area": "Wilayah Banyumas (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PURWAKENCANA%20Wilayah%20Banyumas%20%28indikasi%29"},
+    {"name": "SENDI LAKSONO", "code": "HA83", "store": "PACAR", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PACAR%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "SHEISALIANI HASNA TABINA", "code": "H940", "store": "PANINGGARAN", "area": "Kabupaten Pekalongan (PKL)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20PANINGGARAN%20Kabupaten%20Pekalongan%20%28PKL%29"},
+    {"name": "SITI AISYAH", "code": "VA51", "store": "KEPUNDUHAN (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KEPUNDUHAN%20%28FRC%29%20Kabupaten%20Tegal"},
+    {"name": "SYARIFUL AKLAM", "code": "V741", "store": "RS. MITRA SIAGA (FRC)", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20RS.%20MITRA%20SIAGA%20%28FRC%29%20Kabupaten%20Tegal"},
+    {"name": "THALITA SAFIQOH WAFA", "code": "HB18", "store": "ALUN-ALUN", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20ALUN-ALUN%20Pemalang%20%28PML%29"},
+    {"name": "TRI SUCI YULIARNI", "code": "I553", "store": "KALIBAKUNG", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KALIBAKUNG%20Kabupaten%20Tegal"},
+    {"name": "TRIYONO", "code": "V278", "store": "KUDUKERAS", "area": "Kabupaten Indramayu (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KUDUKERAS%20Kabupaten%20Indramayu%20%28indikasi%29"},
+    {"name": "VINA SAPUTRI", "code": "V278", "store": "KUDUKERAS", "area": "Kabupaten Indramayu (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KUDUKERAS%20Kabupaten%20Indramayu%20%28indikasi%29"},
+    {"name": "WARDANI", "code": "I622", "store": "SALEM", "area": "Kabupaten Brebes (indikasi)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SALEM%20Kabupaten%20Brebes%20%28indikasi%29"},
+    {"name": "WIWIT WIDIANTI", "code": "2P20", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P20%20Tegal"},
+    {"name": "YEREMIA MITCHEL ANDREAN P", "code": "V370", "store": "KEMANTRAN TEGAL", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KEMANTRAN%20TEGAL%20Kabupaten%20Tegal"},
+    {"name": "YOGA PRATAMA", "code": "2P33", "store": "Belum ditemukan", "area": "Belum teridentifikasi", "status": "Belum terverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%202P33%20Tegal"},
+    {"name": "ZAKY MAFTUKHAN", "code": "H653", "store": "SAPPHIRE", "area": "Pemalang (PML)", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20SAPPHIRE%20Pemalang%20%28PML%29"},
+    {"name": "ZUHRUL AKHILLA FISSAMA", "code": "VA94", "store": "KALIJAMBE TEGAL", "area": "Kabupaten Tegal", "status": "Nama toko ditemukan; alamat jalan belum diverifikasi", "maps": "https://www.google.com/maps/search/?api=1&query=Alfamart%20KALIJAMBE%20TEGAL%20Kabupaten%20Tegal"}
+  ]
+};
+
+const codes = DATA.codes;
+const people = DATA.participants;
+const $ = id => document.getElementById(id);
+
+const STORAGE_PIN_KEY = 'alfa_b96_pinned_v1';
+const STORAGE_CONTRIB_KEY = 'alfa_b96_contrib_v1';
+const STORAGE_CHECKLIST_KEY = 'alfa_b96_checklist_v1';
+const STORAGE_NOTE_KEY = 'alfa_b96_note_v1';
+
+let currentTab = 'stores';
+let quickAreaKeyword = '';
+let activeModalCode = null;
+let activeMainMapCode = null;
+let userCoords = null; // { lat, lng, label }
+
+// Approximate coordinates for store areas/towns to compute estimated distance
+const STORE_COORDS = {
+  "H653": [-6.8906, 109.3808], "H785": [-6.8855, 109.3782], "H940": [-7.1631, 109.5752],
+  "HA83": [-6.9114, 109.6347], "HB18": [-6.8901, 109.3805], "HB37": [-6.8689, 109.5398],
+  "HC80": [-6.9052, 109.3795], "I151": [-7.4391, 109.2618], "I164": [-7.4562, 109.2741],
+  "I198": [-7.4312, 109.2215], "I362": [-7.4055, 109.3452], "I553": [-7.1352, 109.1468],
+  "I555": [-7.1520, 109.1245], "I622": [-7.1782, 108.8124], "I707": [-7.3358, 109.3541],
+  "I793": [-7.4168, 109.2542], "I950": [-7.4648, 109.2865], "I970": [-7.4012, 109.1745],
+  "I997": [-7.4418, 109.2485], "V278": [-6.4712, 108.4521], "V318": [-6.8732, 108.9541],
+  "V336": [-6.5318, 108.3342], "V370": [-6.8745, 109.1852], "V381": [-6.9542, 109.2185],
+  "V399": [-7.2581, 109.0067], "V583": [-6.9685, 108.9321], "V585": [-6.9421, 108.8842],
+  "V741": [-6.8762, 109.1685], "V968": [-6.8921, 108.8654], "VA49": [-6.9124, 108.9125],
+  "VA51": [-6.9245, 109.1612], "VA67": [-6.8852, 109.2045], "VA94": [-6.9612, 109.1425],
+  "VA99": [-6.9352, 109.1318]
+};
+
+function calcDistanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 10) / 10;
+}
+
+function getStoreDistanceKm(code) {
+  if (!userCoords || !STORE_COORDS[code]) return null;
+  const [lat, lng] = STORE_COORDS[code];
+  return calcDistanceKm(userCoords.lat, userCoords.lng, lat, lng);
+}
+
+function enableDistanceSorting(label) {
+  $('locationStatusText').innerHTML = `Titik asal aktif: <strong class="text-blue-700">${esc(label)}</strong> · Estimasi jarak lurus ditampilkan di setiap kartu.`;
+  $('clearLocationBtn').classList.remove('hidden');
+  const distOpt = $('sortDistanceOpt');
+  distOpt.disabled = false;
+  distOpt.textContent = 'Urut: Terdekat (km)';
+  $('sortBy').value = 'distance';
+  renderPinnedBanner();
+  render();
+}
+
+function detectUserGPS() {
+  if (!navigator.geolocation) {
+    showToast('Browser tidak mendukung GPS, silakan pilih kota asal.', 'error');
+    return;
+  }
+  const btn = $('gpsBtn');
+  btn.innerHTML = '<span>⏳ Mencari GPS...</span>';
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: 'Lokasi GPS Anda' };
+      $('originHubSelect').value = '';
+      btn.innerHTML = '<span>📍 GPS Aktif</span>';
+      enableDistanceSorting('Lokasi GPS Anda');
+      showToast('Lokasi GPS ditemukan! Toko diurutkan dari yang terdekat.');
+    },
+    () => {
+      btn.innerHTML = '<span>📍 GPS Saya</span>';
+      showToast('Izin GPS ditolak. Silakan pilih Kota Asal di sebelah.', 'error');
+    },
+    { timeout: 8000 }
+  );
+}
+
+function setOriginHub(val) {
+  if (!val) {
+    clearUserLocation();
+    return;
+  }
+  const [coordsStr, label] = val.split('|');
+  const [lat, lng] = coordsStr.split(',').map(Number);
+  userCoords = { lat, lng, label };
+  $('gpsBtn').innerHTML = '<span>📍 GPS Saya</span>';
+  enableDistanceSorting(label);
+  showToast(`Menampilkan estimasi jarak dari ${label}`);
+}
+
+function clearUserLocation() {
+  userCoords = null;
+  $('originHubSelect').value = '';
+  $('gpsBtn').innerHTML = '<span>📍 GPS Saya</span>';
+  $('clearLocationBtn').classList.add('hidden');
+  $('locationStatusText').textContent = 'Gunakan GPS atau pilih kota asal Anda untuk mengurutkan toko terdekat.';
+  const distOpt = $('sortDistanceOpt');
+  distOpt.disabled = true;
+  distOpt.textContent = 'Terdekat (Aktifkan Lokasi)';
+  if ($('sortBy').value === 'distance') $('sortBy').value = 'code';
+  renderPinnedBanner();
+  render();
+}
+
+// Apply any locally saved user contributions for unknown stores
+function applyLocalContributions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_CONTRIB_KEY) || '{}');
+    Object.entries(saved).forEach(([code, info]) => {
+      const target = codes.find(c => c.code === code);
+      if (target && info.store) {
+        target.store = info.store.toUpperCase();
+        target.area = info.area || 'Kontribusi Pengguna';
+        target.status = 'Diperbarui secara lokal oleh pengguna';
+        target.basis = 'Input kolaboratif pengguna (tersimpan di browser)';
+        target.maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Alfamart ' + target.store + ' ' + target.area)}`;
+        people.filter(p => p.code === code).forEach(p => {
+          p.store = target.store;
+          p.area = target.area;
+          p.status = target.status;
+          p.maps = target.maps;
+        });
+      }
+    });
+  } catch (e) {}
+}
+applyLocalContributions();
+
+const isUnknown = x => !x.store || x.store.toLowerCase().includes('belum ditemukan');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function getRouteUrl(storeObj) {
+  const dest = isUnknown(storeObj)
+    ? `Alfamart ${storeObj.code} Tegal`
+    : `Alfamart ${storeObj.store} ${storeObj.area}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(dest)}`;
+}
+
+// Refresh Stats Counters
+function refreshStats() {
+  const identifiedCount = codes.filter(x => !isUnknown(x)).length;
+  $('totalCodes').textContent = codes.length;
+  $('totalPeople').textContent = people.length;
+  $('identified').textContent = identifiedCount;
+  $('identifiedPct').textContent = Math.round((identifiedCount / codes.length) * 100) + '%';
+  $('unknown').textContent = codes.filter(isUnknown).length;
+}
+refreshStats();
+
+// Populate Region Dropdown
+function refreshRegions() {
+  const currentVal = $('region').value;
+  $('region').innerHTML = '<option value="">Semua Wilayah</option>';
+  const regions = [...new Set(codes.map(x => x.area).filter(x => x && x !== 'Belum teridentifikasi'))].sort();
+  regions.forEach(r => {
+    const o = document.createElement('option');
+    o.value = r;
+    o.textContent = r;
+    $('region').appendChild(o);
+  });
+  $('region').value = currentVal;
+}
+refreshRegions();
+
+// Pinned Placement Management (localStorage)
+function getPinnedData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_PIN_KEY) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+
+function pinPlacement(code, personName = '') {
+  const storeObj = codes.find(c => c.code === code);
+  if (!storeObj) return;
+  localStorage.setItem(STORAGE_PIN_KEY, JSON.stringify({ code, personName }));
+  renderPinnedBanner();
+  render();
+  showToast(personName ? `Penempatan ${personName} (${code}) ditandai!` : `Kode toko ${code} ditandai sebagai penempatan Anda!`);
+}
+
+function unpinPlacement() {
+  localStorage.removeItem(STORAGE_PIN_KEY);
+  renderPinnedBanner();
+  render();
+  showToast('Tanda penempatan dihapus.');
+}
+
+function renderPinnedBanner() {
+  const pinned = getPinnedData();
+  const banner = $('pinnedBanner');
+  if (!pinned || !pinned.code) {
+    banner.classList.add('hidden');
+    return;
+  }
+  const x = codes.find(c => c.code === pinned.code);
+  if (!x) {
+    banner.classList.add('hidden');
+    return;
+  }
+  const unknown = isUnknown(x);
+  $('pinnedCodeBadge').textContent = x.code;
+  $('pinnedStoreTitle').textContent = unknown ? `Kode Toko ${x.code} (Belum Teridentifikasi)` : `Alfamart ${x.store}`;
+  $('pinnedStoreArea').textContent = `📍 ${x.area} · ${x.count} peserta ditempatkan`;
+  $('pinnedRouteLink').href = getRouteUrl(x);
+
+  const nameBadge = $('pinnedPersonName');
+  if (pinned.personName) {
+    nameBadge.textContent = `👤 ${pinned.personName}`;
+    nameBadge.classList.remove('hidden');
+  } else {
+    nameBadge.classList.add('hidden');
+  }
+
+  const distBadge = $('pinnedDistanceBadge');
+  const distKm = getStoreDistanceKm(x.code);
+  if (distKm !== null) {
+    distBadge.textContent = `📏 ±${distKm} km dari Anda`;
+    distBadge.classList.remove('hidden');
+  } else {
+    distBadge.classList.add('hidden');
+  }
+
+  banner.classList.remove('hidden');
+}
+
+function sharePinnedToWA() {
+  const pinned = getPinnedData();
+  if (pinned && pinned.code) shareStoreToWA(pinned.code, pinned.personName);
+}
+
+function openPinnedDetail() {
+  const pinned = getPinnedData();
+  if (pinned && pinned.code) openDetailModal(pinned.code);
+}
+
+// Toast Feedback System
+function showToast(message, type = 'success') {
+  const container = $('toastContainer');
+  const toast = document.createElement('div');
+  const bg = type === 'success' ? 'bg-slate-900 text-white' : 'bg-rose-600 text-white';
+  toast.className = `${bg} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+  toast.innerHTML = `
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+    <span>${esc(message)}</span>
+  `;
+  container.appendChild(toast);
+  requestAnimationFrame(() => {
+    toast.classList.remove('translate-y-2', 'opacity-0');
+  });
+  setTimeout(() => {
+    toast.classList.add('opacity-0', 'translate-y-2');
+    setTimeout(() => toast.remove(), 300);
+  }, 2600);
+}
+
+// Copy to clipboard helper using execCommand fallback
+function copyTextToClipboard(text, successMsg = 'Berhasil disalin ke clipboard!') {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    showToast(successMsg);
+  } catch (err) {
+    showToast('Gagal menyalin teks', 'error');
+  }
+  document.body.removeChild(textarea);
+}
+
+// Tab Switcher
+function setTab(t) {
+  currentTab = t;
+  const isStores = t === 'stores';
+  $('stores').style.display = isStores ? 'grid' : 'none';
+  $('people').style.display = isStores ? 'none' : 'block';
+
+  $('tabStores').className = isStores
+    ? 'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-white text-rose-600 shadow-sm transition cursor-pointer'
+    : 'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+  $('tabStores').setAttribute('aria-selected', isStores);
+
+  $('tabPeople').className = !isStores
+    ? 'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-white text-rose-600 shadow-sm transition cursor-pointer'
+    : 'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+  $('tabPeople').setAttribute('aria-selected', !isStores);
+
+  $('resultTitle').textContent = isStores ? 'Daftar Kode Toko' : 'Daftar Peserta';
+  render();
+}
+
+// Quick Stat Card Click Actions
+function quickStatFilter(type) {
+  if (type === 'all') {
+    resetFilters();
+    setTab('stores');
+  } else if (type === 'people') {
+    resetFilters();
+    setTab('people');
+  } else if (type === 'found') {
+    $('status').value = 'found';
+    setTab('stores');
+  } else if (type === 'unknown') {
+    $('status').value = 'unknown';
+    setTab('stores');
+  }
+  $('search').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Quick Area Chips
+function setQuickArea(keyword) {
+  quickAreaKeyword = keyword;
+  $('region').value = '';
+  document.querySelectorAll('.area-chip').forEach(btn => {
+    const isMatch = btn.dataset.area === keyword;
+    btn.className = isMatch
+      ? 'area-chip active px-3 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white transition cursor-pointer shrink-0 shadow-xs'
+      : 'area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0';
+  });
+  render();
+}
+
+function syncChipsWithSelect() {
+  if ($('region').value) {
+    quickAreaKeyword = '';
+    document.querySelectorAll('.area-chip').forEach(btn => {
+      btn.className = 'area-chip px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0';
+    });
+  }
+}
+
+function clearSearchInput() {
+  $('search').value = '';
+  render();
+  $('search').focus();
+}
+
+// Match helper (also matches participant names when searching in Stores tab!)
+function matchesStore(storeObj, q) {
+  if (!q) return true;
+  const storeText = [storeObj.code, storeObj.store, storeObj.area].join(' ').toLowerCase();
+  if (storeText.includes(q)) return true;
+  // Check if any participant assigned to this code matches query
+  const assignedPeople = people.filter(p => p.code === storeObj.code);
+  return assignedPeople.some(p => p.name.toLowerCase().includes(q));
+}
+
+function matchesPerson(personObj, q) {
+  if (!q) return true;
+  return [personObj.name, personObj.code, personObj.store, personObj.area].join(' ').toLowerCase().includes(q);
+}
+
+// Highlight search text helper
+function highlightText(text, q) {
+  const safe = esc(text);
+  if (!q) return safe;
+  const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">$1</mark>');
+}
+
+// Main Render Function
+function render() {
+  const q = $('search').value.trim().toLowerCase();
+  const reg = $('region').value;
+  const st = $('status').value;
+  const sortBy = $('sortBy').value;
+
+  $('clearSearchBtn').classList.toggle('hidden', !q);
+  const hasFilter = Boolean(q || reg || st || quickAreaKeyword);
+  $('activeFilterBadge').classList.toggle('hidden', !hasFilter);
+
+  const areaMatches = (areaStr) => {
+    if (reg) return areaStr === reg;
+    if (quickAreaKeyword) {
+      if (quickAreaKeyword === 'Indramayu') {
+        return /indramayu|cirebon/i.test(areaStr);
+      }
+      return areaStr.toLowerCase().includes(quickAreaKeyword.toLowerCase());
+    }
+    return true;
+  };
+
+  if (currentTab === 'stores') {
+    let arr = codes.filter(x =>
+      matchesStore(x, q) &&
+      areaMatches(x.area) &&
+      (!st || (st === 'unknown' ? isUnknown(x) : !isUnknown(x)))
+    );
+
+    if (sortBy === 'distance' && userCoords) {
+      arr.sort((a, b) => {
+        const da = getStoreDistanceKm(a.code);
+        const db = getStoreDistanceKm(b.code);
+        if (da === null && db === null) return a.code.localeCompare(b.code);
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      });
+    } else if (sortBy === 'countDesc') {
+      arr.sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+    } else if (sortBy === 'store') {
+      arr.sort((a, b) => a.store.localeCompare(b.store));
+    } else {
+      arr.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+    }
+
+    $('resultCount').textContent = `Menampilkan ${arr.length} dari ${codes.length} kode`;
+
+    if (!arr.length) {
+      $('stores').innerHTML = `
+        <div class="col-span-full py-12 px-4 text-center bg-slate-50 border border-dashed border-slate-300 rounded-2xl">
+          <div class="text-3xl mb-2">🔍</div>
+          <p class="font-bold text-slate-700">Tidak ada kode toko yang cocok</p>
+          <p class="text-xs text-slate-500 mt-1">Coba kata kunci lain atau tekan tombol Reset untuk melihat semua data.</p>
+          <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-rose-600 text-white text-xs font-bold rounded-xl hover:bg-rose-700 transition cursor-pointer">Reset Filter</button>
+        </div>`;
+      return;
+    }
+
+    $('stores').innerHTML = arr.map(x => {
+      const unknown = isUnknown(x);
+      const team = people.filter(p => p.code === x.code);
+      const matchedMembers = q ? team.filter(p => p.name.toLowerCase().includes(q)) : [];
+      const isSelectedOnMap = activeMainMapCode === x.code;
+      const distKm = getStoreDistanceKm(x.code);
+
+      return `
+        <article class="animate-card group relative flex flex-col justify-between bg-white border ${isSelectedOnMap ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-slate-200 hover:border-rose-300'} rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-all">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-black text-sm tracking-wide">${highlightText(x.code, q)}</span>
+                <button onclick="pinPlacement('${esc(x.code)}')" class="p-1.5 rounded-lg ${getPinnedData()?.code === x.code ? 'bg-amber-100 text-amber-700' : 'text-slate-400 hover:text-amber-600 hover:bg-amber-50'} transition cursor-pointer" title="Tandai sebagai penempatan saya">
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z"/></svg>
+                </button>
+                <button onclick="shareStoreToWA('${esc(x.code)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition cursor-pointer" title="Bagikan ke WhatsApp">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                </button>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${unknown ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${unknown ? 'Belum terverifikasi' : 'Nama ditemukan'}
+                </span>
+                ${distKm !== null ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">📏 ±${distKm} km</span>` : ''}
+              </div>
+            </div>
+
+            <h4 class="mt-3 text-base font-extrabold text-slate-900 group-hover:text-rose-700 transition leading-snug">
+              ${unknown ? '<span class="text-slate-400 font-semibold italic">Nama toko belum ditemukan</span>' : 'Alfamart ' + highlightText(x.store, q)}
+            </h4>
+
+            <p class="mt-1 text-xs font-medium text-slate-500 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              <span>${highlightText(x.area, q)}</span>
+            </p>
+
+            <!-- Mini Avatars / Crew Preview -->
+            <div class="mt-3.5 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                  <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-50 text-rose-600 font-extrabold text-[11px]">${x.count}</span>
+                  Peserta ditempatkan
+                </span>
+                <button onclick="openDetailModal('${esc(x.code)}')" class="text-rose-600 hover:underline font-bold cursor-pointer">
+                  Lihat semua →
+                </button>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-1">
+                ${team.slice(0, 3).map(m => `
+                  <span class="inline-block max-w-[145px] truncate px-2 py-0.5 rounded-md text-[11px] font-medium ${matchedMembers.some(mm => mm.name === m.name) ? 'bg-amber-100 text-amber-900 font-bold ring-1 ring-amber-300' : 'bg-slate-100 text-slate-600'}">
+                    ${esc(m.name)}
+                  </span>
+                `).join('')}
+                ${team.length > 3 ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-600">+${team.length - 3} lainnya</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Action Buttons -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+            <button onclick="previewMap('${esc(x.code)}')" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold transition cursor-pointer shadow-2xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+              Peta
+            </button>
+            <a href="${getRouteUrl(x)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-xs font-bold transition" title="Buka rute arah di Google Maps">
+              Rute
+            </a>
+            <button onclick="openDetailModal('${esc(x.code)}')" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-bold transition cursor-pointer">
+              Detail & Tim
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+  } else {
+    // PEOPLE TAB
+    let arr = people.filter(x =>
+      matchesPerson(x, q) &&
+      areaMatches(x.area) &&
+      (!st || (st === 'unknown' ? isUnknown(x) : !isUnknown(x)))
+    );
+
+    if (sortBy === 'store') {
+      arr.sort((a, b) => a.store.localeCompare(b.store));
+    } else if (sortBy === 'code') {
+      arr.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }) || a.name.localeCompare(b.name));
+    } else {
+      arr.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    $('resultCount').textContent = `Menampilkan ${arr.length} dari ${people.length} peserta`;
+
+    if (!arr.length) {
+      $('people').innerHTML = `
+        <div class="py-12 px-4 text-center bg-slate-50">
+          <p class="font-bold text-slate-700">Tidak ada peserta yang cocok</p>
+          <p class="text-xs text-slate-500 mt-1">Periksa kembali ejaan nama atau reset filter pencarian.</p>
+        </div>`;
+      return;
+    }
+
+    $('people').innerHTML = `
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <th class="py-3 px-4 w-12">No</th>
+            <th class="py-3 px-4">Nama Peserta</th>
+            <th class="py-3 px-4">Kode</th>
+            <th class="py-3 px-4">Nama Toko</th>
+            <th class="py-3 px-4">Wilayah</th>
+            <th class="py-3 px-4 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          ${arr.map((x, idx) => {
+            const unknown = isUnknown(x);
+            return `
+              <tr class="hover:bg-rose-50/40 transition">
+                <td class="py-3 px-4 text-xs text-slate-400 font-semibold">${idx + 1}</td>
+                <td class="py-3 px-4 font-bold text-slate-900">${highlightText(x.name, q)}</td>
+                <td class="py-3 px-4">
+                  <button onclick="openDetailModal('${esc(x.code)}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-600 text-white font-black text-xs transition cursor-pointer">
+                    ${highlightText(x.code, q)}
+                  </button>
+                </td>
+                <td class="py-3 px-4 font-semibold ${unknown ? 'text-slate-400 italic' : 'text-slate-800'}">
+                  ${unknown ? 'Belum ditemukan' : 'Alfamart ' + highlightText(x.store, q)}
+                </td>
+                <td class="py-3 px-4 text-xs text-slate-600">${highlightText(x.area, q)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button onclick="pinPlacement('${esc(x.code)}', '${esc(x.name)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs font-bold transition cursor-pointer" title="Tandai sebagai data saya">
+                      Ini Saya
+                    </button>
+                    <button onclick="openDetailModal('${esc(x.code)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                      Detail
+                    </button>
+                    <a href="${getRouteUrl(x)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-xs font-bold transition">
+                      Rute
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+// Preview Map in Main Section
+function previewMap(code) {
+  const x = codes.find(v => v.code === code);
+  if (!x) return;
+
+  activeMainMapCode = code;
+  render(); // Highlight selected card
+
+  const place = isUnknown(x)
+    ? `Alfamart ${x.code}, Tegal, Indonesia`
+    : `Alfamart ${x.store}, ${x.area}, Indonesia`;
+
+  $('mapTitle').innerHTML = `<span class="font-extrabold text-rose-600">${esc(x.code)}</span> · ${esc(isUnknown(x) ? 'Lokasi belum teridentifikasi' : 'Alfamart ' + x.store)} · <span class="text-slate-500">${esc(x.area)}</span>`;
+
+  const extLink = $('externalMapLink');
+  extLink.href = x.maps;
+  extLink.classList.remove('hidden');
+  extLink.classList.add('inline-flex');
+
+  const routeLink = $('externalRouteLink');
+  routeLink.href = getRouteUrl(x);
+  routeLink.classList.remove('hidden');
+  routeLink.classList.add('inline-flex');
+
+  const frame = document.createElement('iframe');
+  frame.title = 'Peta lokasi ' + x.code;
+  frame.loading = 'lazy';
+  frame.referrerPolicy = 'no-referrer-when-downgrade';
+  frame.src = 'https://www.google.com/maps?q=' + encodeURIComponent(place) + '&output=embed';
+  frame.id = 'mapFrame';
+  frame.className = 'w-full h-[320px] sm:h-[400px] border-0 block bg-slate-100';
+
+  $('mapFrame').replaceWith(frame);
+  $('mapSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Interactive Store Detail Modal
+function openDetailModal(code) {
+  const x = codes.find(v => v.code === code);
+  if (!x) return;
+  activeModalCode = code;
+
+  const unknown = isUnknown(x);
+  const team = people.filter(p => p.code === code);
+  const isPinned = getPinnedData()?.code === code;
+
+  $('modalCodeBadge').textContent = x.code;
+  $('modalStatusPill').textContent = unknown ? 'Belum Terverifikasi' : 'Nama Toko Ditemukan';
+  $('modalPinBtn').innerHTML = isPinned ? '<span>✅ Penempatan Anda</span>' : '<span>📌 Tandai Penempatan Saya</span>';
+  $('modalTitle').textContent = unknown ? `Kode Toko ${x.code} (Belum Ditemukan)` : `Alfamart ${x.store}`;
+  $('modalArea').textContent = `📍 ${x.area}`;
+  $('modalBasis').textContent = x.basis;
+  $('modalStatusDetail').textContent = x.status;
+  $('modalPeopleCount').textContent = `${team.length} Orang`;
+  $('modalExternalMap').href = x.maps;
+  $('modalRouteMap').href = getRouteUrl(x);
+
+  // Show contribute box if unknown or already locally contributed
+  const contribBox = $('modalContributeBox');
+  if (unknown || x.basis.includes('kolaboratif')) {
+    contribBox.classList.remove('hidden');
+    $('contribStoreInput').value = unknown ? '' : x.store;
+    $('contribAreaInput').value = unknown ? '' : x.area;
+  } else {
+    contribBox.classList.add('hidden');
+  }
+
+  $('modalPeopleList').innerHTML = team.map((member, i) => `
+    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 font-extrabold text-xs flex items-center justify-center shrink-0">
+          ${i + 1}
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-slate-800 truncate">${esc(member.name)}</p>
+          <p class="text-[11px] text-slate-400">TAS Crew Batch 96</p>
+        </div>
+      </div>
+      <button onclick="pinPlacement('${esc(x.code)}', '${esc(member.name)}'); openDetailModal('${esc(x.code)}')" class="shrink-0 px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 hover:text-amber-800 text-[10px] font-bold transition cursor-pointer" title="Tandai nama ini sebagai saya">
+        Ini Saya
+      </button>
+    </div>
+  `).join('');
+
+  const place = unknown
+    ? `Alfamart ${x.code}, Tegal, Indonesia`
+    : `Alfamart ${x.store}, ${x.area}, Indonesia`;
+
+  $('modalMapContainer').innerHTML = `
+    <iframe
+      title="Peta detail ${esc(x.code)}"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      src="https://www.google.com/maps?q=${encodeURIComponent(place)}&output=embed"
+      class="w-full h-full border-0">
+    </iframe>
+  `;
+
+  const modal = $('detailModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+}
+
+// Copy & Share Helpers
+function buildStoreShareText(code, personName = '') {
+  const x = codes.find(v => v.code === code);
+  if (!x) return '';
+  const team = people.filter(p => p.code === code).map(p => `- ${p.name}`).join('\n');
+  const header = personName
+    ? `📍 *Info Penempatan ${personName} (Batch 96 Tegal)*`
+    : `📍 *Info Penempatan Alfamart Batch 96 Tegal*`;
+  return `${header}\n*Kode Toko:* ${x.code}\n*Nama Toko:* ${isUnknown(x) ? 'Belum ditemukan' : 'Alfamart ' + x.store}\n*Wilayah:* ${x.area}\n\n*Peserta (${x.count}):*\n${team}\n\n🗺️ *Cek Rute Google Maps:*\n${getRouteUrl(x)}`;
+}
+
+function shareStoreToWA(code, personName = '') {
+  const text = buildStoreShareText(code, personName);
+  if (!text) return;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+}
+
+function shareModalToWA() {
+  if (activeModalCode) shareStoreToWA(activeModalCode);
+}
+
+function togglePinFromModal() {
+  if (!activeModalCode) return;
+  if (getPinnedData()?.code === activeModalCode) {
+    unpinPlacement();
+  } else {
+    pinPlacement(activeModalCode);
+  }
+  openDetailModal(activeModalCode);
+}
+
+function saveLocalContribution() {
+  if (!activeModalCode) return;
+  const storeVal = $('contribStoreInput').value.trim();
+  const areaVal = $('contribAreaInput').value.trim() || 'Kabupaten Tegal (Input Pengguna)';
+  if (!storeVal) {
+    showToast('Masukkan nama toko terlebih dahulu!', 'error');
+    return;
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_CONTRIB_KEY) || '{}');
+    saved[activeModalCode] = { store: storeVal, area: areaVal };
+    localStorage.setItem(STORAGE_CONTRIB_KEY, JSON.stringify(saved));
+  } catch (e) {}
+
+  applyLocalContributions();
+  refreshStats();
+  refreshRegions();
+  renderPinnedBanner();
+  render();
+  openDetailModal(activeModalCode);
+  showToast(`Data toko ${activeModalCode} berhasil diperbarui!`);
+}
+
+function shareContributionToWA() {
+  if (!activeModalCode) return;
+  const storeVal = $('contribStoreInput').value.trim() || '(Belum diisi)';
+  const areaVal = $('contribAreaInput').value.trim() || '(Belum diisi)';
+  const msg = `Halo teman-teman Batch 96 Tegal, berikut info tambahan untuk kode toko *${activeModalCode}*:\n• Nama Toko: *Alfamart ${storeVal}*\n• Wilayah: *${areaVal}*\n\nMohon bantu koreksi jika ada kekeliruan 🙏`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+}
+
+function copyStoreCard(code) {
+  const text = buildStoreShareText(code).replace(/\*/g, '');
+  if (!text) return;
+  copyTextToClipboard(text, `Info toko ${code} disalin!`);
+}
+
+function closeModal() {
+  const modal = $('detailModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  document.body.style.overflow = '';
+}
+
+function previewOnMainMapFromModal() {
+  if (!activeModalCode) return;
+  const code = activeModalCode;
+  closeModal();
+  previewMap(code);
+}
+
+// Close modal on backdrop click or Escape key
+$('detailModal').addEventListener('click', (e) => {
+  if (e.target === $('detailModal')) closeModal();
+});
+$('checklistModal').addEventListener('click', (e) => {
+  if (e.target === $('checklistModal')) closeChecklistModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!$('detailModal').classList.contains('hidden')) closeModal();
+    if (!$('checklistModal').classList.contains('hidden')) closeChecklistModal();
+  }
+});
+
+// Interactive Regional Distribution Chart
+function renderRegionChart() {
+  const groups = [
+    { label: 'Kab. Tegal', keyword: 'Tegal', color: 'bg-rose-500' },
+    { label: 'Kab. Brebes', keyword: 'Brebes', color: 'bg-blue-500' },
+    { label: 'Kab. Pemalang', keyword: 'Pemalang', color: 'bg-amber-500' },
+    { label: 'Kab. Pekalongan', keyword: 'Pekalongan', color: 'bg-emerald-500' },
+    { label: 'Banyumas / Pwt', keyword: 'Banyumas', color: 'bg-indigo-500' },
+    { label: 'Purbalingga', keyword: 'Purbalingga', color: 'bg-purple-500' },
+    { label: 'Indramayu / Crb', keyword: 'Indramayu', color: 'bg-cyan-500' },
+    { label: 'Belum Teridentifikasi', keyword: '__unknown__', color: 'bg-slate-400' }
+  ];
+
+  const stats = groups.map(g => {
+    const matchedPeople = people.filter(p => {
+      if (g.keyword === '__unknown__') return isUnknown(p);
+      if (g.keyword === 'Indramayu') return /indramayu|cirebon/i.test(p.area);
+      return p.area.toLowerCase().includes(g.keyword.toLowerCase());
+    });
+    const matchedCodes = new Set(matchedPeople.map(p => p.code));
+    return { ...g, peopleCount: matchedPeople.length, codeCount: matchedCodes.size };
+  });
+
+  const maxPeople = Math.max(...stats.map(s => s.peopleCount), 1);
+
+  $('regionChart').innerHTML = stats.map(s => {
+    const pct = Math.round((s.peopleCount / maxPeople) * 100);
+    const clickAction = s.keyword === '__unknown__'
+      ? `quickStatFilter('unknown')`
+      : `setQuickArea('${s.keyword}'); $('search').scrollIntoView({behavior:'smooth', block:'center'})`;
+
+    return `
+      <button onclick="${clickAction}" class="text-left p-3 rounded-xl border border-slate-200/90 hover:border-rose-300 bg-slate-50/60 hover:bg-white transition cursor-pointer group">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-extrabold text-slate-800 group-hover:text-rose-600 transition">${esc(s.label)}</span>
+          <span class="font-bold text-slate-500">${s.peopleCount} crew · ${s.codeCount} toko</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+          <div class="h-full ${s.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+        </div>
+      </button>
+    `;
+  }).join('');
+}
+renderRegionChart();
+
+// OJT Checklist Feature (localStorage)
+const OJT_TASKS = [
+  { id: 't1', title: 'Tandai Kode Toko & Rekan Tim', desc: 'Simpan penempatan Anda agar mudah diakses saat hari pertama OJT.' },
+  { id: 't2', title: 'Survei Lokasi & Rute Perjalanan', desc: 'Cek estimasi waktu tempuh dari rumah/kos ke toko tujuan.' },
+  { id: 't3', title: 'Siapkan Seragam & Atribut Lengkap', desc: 'Kemeja hitam/putih sesuai arahan training, celana kain hitam, sepatu pantofel/kets hitam.' },
+  { id: 't4', title: 'Dokumen Administrasi & Surat Tugas', desc: 'Fotokopi KTP, buku tabungan, pas foto, dan surat pengantar OJT dari tim People Development.' },
+  { id: 't5', title: 'Koordinasi dengan Rekan Satu Toko', desc: 'Hubungi teman satu batch di toko yang sama untuk berangkat bersama.' },
+  { id: 't6', title: 'Lapor ke Kepala Toko (COS / ACOS)', desc: 'Datang 15-30 menit lebih awal sebelum shift dimulai dan perkenalkan diri.' }
+];
+
+function getChecklistState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_CHECKLIST_KEY) || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function renderChecklist() {
+  const state = getChecklistState();
+  const doneCount = OJT_TASKS.filter(t => state[t.id]).length;
+  const pct = Math.round((doneCount / OJT_TASKS.length) * 100);
+
+  $('headerChecklistBadge').textContent = `${doneCount}/${OJT_TASKS.length}`;
+  $('checklistProgressText').textContent = `${pct}% Selesai (${doneCount}/${OJT_TASKS.length})`;
+  $('checklistProgressBar').style.width = `${pct}%`;
+
+  $('checklistItems').innerHTML = OJT_TASKS.map(t => {
+    const checked = Boolean(state[t.id]);
+    return `
+      <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200 hover:border-rose-300'} transition cursor-pointer">
+        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleChecklistItem('${t.id}')" class="mt-0.5 w-4 h-4 accent-rose-600 rounded cursor-pointer">
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold ${checked ? 'line-through text-slate-400' : 'text-slate-800'}">${esc(t.title)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${esc(t.desc)}</p>
+        </div>
+      </label>
+    `;
+  }).join('');
+}
+
+function toggleChecklistItem(id) {
+  const state = getChecklistState();
+  state[id] = !state[id];
+  localStorage.setItem(STORAGE_CHECKLIST_KEY, JSON.stringify(state));
+  renderChecklist();
+}
+
+function resetChecklist() {
+  localStorage.removeItem(STORAGE_CHECKLIST_KEY);
+  renderChecklist();
+  showToast('Checklist OJT direset.');
+}
+
+function saveOjtNote(val) {
+  localStorage.setItem(STORAGE_NOTE_KEY, val);
+}
+
+function openChecklistModal() {
+  renderChecklist();
+  $('personalOjtNote').value = localStorage.getItem(STORAGE_NOTE_KEY) || '';
+  const modal = $('checklistModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeChecklistModal() {
+  const modal = $('checklistModal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  document.body.style.overflow = '';
+}
+
+// Random Store Discovery
+function openRandomStore() {
+  const identifiedStores = codes.filter(x => !isUnknown(x));
+  const pool = identifiedStores.length ? identifiedStores : codes;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  openDetailModal(pick.code);
+}
+
+// Copy & Summary Helpers
+function copyModalInfo() {
+  if (activeModalCode) copyStoreCard(activeModalCode);
+}
+
+function copySummaryText() {
+  const sorted = [...codes].sort((a, b) => b.count - a.count || a.code.localeCompare(b.code));
+  const lines = sorted.map(x => `${x.code} | ${isUnknown(x) ? 'Belum ditemukan' : 'Alfamart ' + x.store} | ${x.area} (${x.count} peserta)`);
+  copyTextToClipboard('Ringkasan Penempatan Batch 96 Tegal:\n' + lines.join('\n'), 'Ringkasan seluruh kode toko disalin!');
+}
+
+function resetFilters() {
+  $('search').value = '';
+  $('region').value = '';
+  $('status').value = '';
+  $('sortBy').value = 'code';
+  setQuickArea('');
+}
+
+function exportCSV() {
+  const rows = [
+    ['Kode', 'Nama Toko', 'Wilayah', 'Jumlah Peserta', 'Daftar Peserta', 'Status', 'Google Maps'],
+    ...codes.map(x => {
+      const teamNames = people.filter(p => p.code === x.code).map(p => p.name).join('; ');
+      return [
+        x.code,
+        isUnknown(x) ? 'Belum ditemukan' : 'Alfamart ' + x.store,
+        x.area,
+        x.count,
+        teamNames,
+        x.status,
+        x.maps
+      ];
+    })
+  ];
+  const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'penempatan-alfamart-batch-96-tegal.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('File CSV berhasil diunduh!');
+}
+
+// Render Summary Table
+const maxCount = Math.max(...codes.map(c => c.count));
+$('summaryRows').innerHTML = [...codes]
+  .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))
+  .map(x => {
+    const unknown = isUnknown(x);
+    const barPct = Math.round((x.count / maxCount) * 100);
+    return `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="py-3 px-4 font-black text-slate-900">${esc(x.code)}</td>
+        <td class="py-3 px-4 font-semibold ${unknown ? 'text-slate-400 italic' : 'text-slate-800'}">
+          ${esc(unknown ? 'Belum ditemukan' : 'Alfamart ' + x.store)}
+        </td>
+        <td class="py-3 px-4 text-xs text-slate-600">${esc(x.area)}</td>
+        <td class="py-3 px-4">
+          <div class="flex items-center gap-2.5">
+            <span class="font-extrabold text-slate-800 w-4">${x.count}</span>
+            <div class="w-20 h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-rose-500 rounded-full" style="width: ${barPct}%"></div>
+            </div>
+          </div>
+        </td>
+        <td class="py-3 px-4">
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${unknown ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+            ${unknown ? 'Belum terverifikasi' : 'Nama ditemukan'}
+          </span>
+        </td>
+        <td class="py-3 px-4 text-right">
+          <button onclick="openDetailModal('${esc(x.code)}')" class="text-xs font-bold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer">
+            Detail
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+// Initial Render
+renderChecklist();
+renderPinnedBanner();
+render();
+</script>
+</body>
+</html>
